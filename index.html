@@ -236,30 +236,20 @@
             object-fit: cover
         }
 
-        .wide::before,
-        .wide::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 14%
+        .wide {
+            background: linear-gradient(transparent 50%, var(--b) 0), var(--a) var(--g) 0 0/16.67vw
         }
 
-        .wide::before {
-            top: -1px;
-            background: linear-gradient(var(--a), transparent)
-        }
-
-        .wide::after {
-            bottom: -1px;
-            background: linear-gradient(transparent, var(--b))
+        .wide img {
+            -webkit-mask: linear-gradient(transparent, #000 14% 86%, transparent);
+            mask: linear-gradient(transparent, #000 14% 86%, transparent)
         }
     </style>
     <main>
 
         <style>
             #eeg {
-                background: var(--mist);
+                background: var(--mist) url(g-mist.webp) 0 0/16.67vw;
                 color: var(--dark)
             }
 
@@ -433,8 +423,9 @@
             </div>
         </section>
 
-        <div class="wide" style="--a:var(--mist);--b:var(--bg)"><img src="mist.webp" width="1400" height="1050"
-                alt="Trees on a hillside with morning mist and pale yellow light" style="object-position:50% 40%"></div>
+        <div class="wide" style="--a:var(--mist);--g:url(g-mist.webp);--b:var(--bg)"><img src="mist.webp" width="1400"
+                height="1050" alt="Trees on a hillside with morning mist and pale yellow light"
+                style="object-position:50% 40%"></div>
 
         <section id="work" class="band">
             <div class="in two">
@@ -456,7 +447,7 @@
 
         <style>
             #projects {
-                background: var(--sky);
+                background: var(--sky) url(g-sky.webp) 0 0/16.67vw;
                 color: var(--dark)
             }
 
@@ -631,9 +622,9 @@
             </div>
         </section>
 
-        <div class="wide" style="--a:var(--sky);--b:var(--night)"><img src="island.webp" width="1400" height="1050"
-                alt="A small island in blue haze, seen from above dark coastal rocks" style="object-position:50% 60%">
-        </div>
+        <div class="wide" style="--a:var(--sky);--g:url(g-sky.webp);--b:var(--night)"><img src="island.webp"
+                width="1400" height="1050" alt="A small island in blue haze, seen from above dark coastal rocks"
+                style="object-position:50% 60%"></div>
         <style>
             #photos {
                 background: var(--night)
@@ -681,7 +672,7 @@
 
     <style>
         footer {
-            background: var(--sun);
+            background: var(--sun) url(g-sun.webp) 0 0/16.67vw;
             color: var(--dark)
         }
 
