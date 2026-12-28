@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Paul Hariel, systèmes embarqués et interfaces cerveau-machine</title>
+    <meta name="description"
+        content="Paul Hariel, systèmes embarqués, firmware, carte EEG, kernels et photos de paysage.">
+    <link rel="canonical" href="https://hariel.eu/fr.html">
+    <link rel="alternate" hreflang="en" href="https://hariel.eu/">
+    <link rel="alternate" hreflang="fr" href="https://hariel.eu/fr.html">
+    <link rel="alternate" hreflang="x-default" href="https://hariel.eu/">
+    <meta property="og:title" content="Paul Hariel, systèmes embarqués et interfaces cerveau-machine">
+    <meta property="og:description"
+        content="Paul Hariel, systèmes embarqués, firmware, carte EEG, kernels et photos de paysage.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://hariel.eu/fr.html">
+    <meta property="og:image" content="https://hariel.eu/og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <style>
+        @font-face {
+            font-family: Hanken;
+            src: url(hanken.woff2) format("woff2");
+            font-weight: 100 900;
+            font-display: swap
+        }
+
+        :root {
+            color-scheme: dark;
+            --bg: #1c1b21;
+            --ink: #fff3e2;
+            --mist: #fff6e9;
+            --sky: #c5e4f8;
+            --sun: #d08a50;
+            --night: #07080f;
+            --dark: #1c1b21
+        }
+
+        * {
+            box-sizing: border-box;
+            min-width: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 17px/1.6 Hanken, system-ui, sans-serif;
+            overflow-x: clip
+        }
+
+        .band {
+            padding: clamp(44px, 6vw, 88px) max(5vw, 18px)
+        }
+
+        .in {
+            max-width: 1160px;
+            margin: auto
+        }
+
+        h1,
+        h2,
+        h3 {
+            line-height: 1.05;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -.02em;
+            text-wrap: balance
+        }
+
+        h2 {
+            font-size: clamp(32px, 4.6vw, 50px)
+        }
+
+        h3 {
+            font-size: 21px;
+            line-height: 1.25;
+            letter-spacing: -.01em
+        }
+
+        p {
+            margin: .9em 0 0;
+            max-width: 62ch
+        }
+
+        a {
+            color: inherit;
+            text-underline-offset: .2em;
+            text-decoration-thickness: 1px
+        }
+
+        a:hover {
+            text-decoration-thickness: 3px
+        }
+
+        :focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: 4px
+        }
+
+        code {
+            font: .9em ui-monospace, Consolas, monospace;
+            overflow-wrap: anywhere
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(28px, 5vw, 72px);
+            align-items: start
+        }
+
+        @media(max-width:760px) {
+            .two {
+                grid-template-columns: minmax(0, 1fr)
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            html {
+                scroll-behavior: auto
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <style>
+        header {
+            position: relative;
+            min-height: max(min(900px, 94vh), min(58vw, 900px));
+            display: flex;
+            flex-direction: column;
+            color: var(--dark)
+        }
+
+        header>img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 74% 78%
+        }
+
+        header>div {
+            position: relative;
+            width: 100%;
+            padding: 0 max(5vw, 18px)
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0 24px;
+            padding-top: 14px;
+            font-weight: 600
+        }
+
+        nav .lang {
+            margin-left: auto
+        }
+
+        nav a {
+            padding: 10px 0;
+            text-decoration: none
+        }
+
+        nav a:hover {
+            text-decoration: underline
+        }
+
+        h1 {
+            font-size: clamp(46px, 8.4vw, 104px);
+            margin-top: clamp(20px, 5vh, 56px)
+        }
+
+        header p {
+            font-size: clamp(18px, 2vw, 22px);
+            line-height: 1.4;
+            max-width: 50ch;
+            font-weight: 500
+        }
+
+        @media(max-width:900px) {
+            header {
+                min-height: 0;
+                background: #cdd1da
+            }
+
+            header>img {
+                position: relative;
+                order: 3;
+                height: 118vw;
+                max-height: 900px;
+                margin-top: -34px;
+                object-position: 74% 100%;
+                -webkit-mask: linear-gradient(transparent, #000 90px);
+                mask: linear-gradient(transparent, #000 90px)
+            }
+
+            header>div {
+                z-index: 1
+            }
+        }
+    </style>
+    <header>
+        <img src="pagoda.webp" width="1400" height="1050"
+            alt="Un pavillon et des passants en silhouette au bord d’un lac, devant des montagnes et un coucher de soleil orange">
+        <div>
+            <nav class="in" aria-label="Rubriques"><a href="#eeg">EEG</a><a href="#work">Travail</a><a
+                    href="#projects">Projets</a><a href="#photos">Photos</a><a href="#contact">Contact</a><a
+                    class="lang" href="/" lang="en">English</a></nav>
+        </div>
+        <div>
+            <div class="in">
+                <h1>Paul Hariel</h1>
+                <p>Je travaille sur les systèmes embarqués et je veux me spécialiser dans les interfaces
+                    cerveau-machine.</p>
+            </div>
+        </div>
+    </header>
+    <style>
+        .wide {
+            position: relative
+        }
+
+        .wide img {
+            display: block;
+            width: 100%;
+            height: clamp(360px, 68vw, 900px);
+            object-fit: cover
+        }
+
+        .wide::before,
+        .wide::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 14%
+        }
+
+        .wide::before {
+            top: -1px;
+            background: linear-gradient(var(--a), transparent)
+        }
+
+        .wide::after {
+            bottom: -1px;
+            background: linear-gradient(transparent, var(--b))
+        }
+    </style>
+    <main>
+
+        <style>
+            #eeg {
+                background: var(--mist);
+                color: var(--dark)
+            }
+
+            .trace {
+                margin: clamp(24px, 4vw, 44px) 0 6px
+            }
+
+            .trace svg {
+                display: block;
+                width: 100%;
+                height: clamp(110px, 16vw, 200px)
+            }
+
+            .lab {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                font-weight: 600;
+                border-top: 2px solid
+            }
+
+            .lab span {
+                padding-top: 8px
+            }
+
+            .lab span+span {
+                border-left: 2px solid;
+                padding-left: 12px
+            }
+
+            .note {
+                font-size: 14px;
+                margin-top: 8px
+            }
+
+            .eg {
+                display: grid;
+                grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+                gap: clamp(20px, 4vw, 56px);
+                align-items: start
+            }
+
+            .ai {
+                font-size: 15px;
+                margin-top: 12px
+            }
+
+            .ai a {
+                text-decoration: none
+            }
+
+            .ai a:hover code {
+                text-decoration: underline
+            }
+
+            .ai code {
+                border: 2px solid;
+                padding: 2px 7px;
+                margin-right: 6px;
+                font-weight: 700
+            }
+
+            .eg .big {
+                font-size: 21px;
+                line-height: 1.45;
+                font-weight: 500
+            }
+
+            .board {
+                margin: 0;
+                position: relative;
+                padding: 13% 0 12%;
+                font-weight: 600;
+                line-height: 1.2;
+                font-size: clamp(13px, 1.5vw, 17px)
+            }
+
+            .board img {
+                display: block;
+                width: 100%;
+                height: auto
+            }
+
+            .board svg {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%
+            }
+
+            .board span {
+                position: absolute
+            }
+
+            .board small {
+                display: block;
+                font-weight: 400;
+                font-size: 13px
+            }
+
+            @media(max-width:760px) {
+                .eg {
+                    grid-template-columns: minmax(0, 1fr)
+                }
+            }
+
+            @media(max-width:560px) {
+                .board small {
+                    display: none
+                }
+            }
+
+            .shot {
+                margin: 0
+            }
+
+            .shot img {
+                display: block;
+                width: 100%;
+                height: auto
+            }
+
+            .shot figcaption {
+                font-size: 15px;
+                margin-top: 8px
+            }
+        </style>
+        <section id="eeg" class="band">
+            <div class="in">
+                <h2>Carte EEG</h2>
+                <div class="eg">
+                    <div>
+                        <p class="ai"><a href="https://0rwx.com"><code>AI:R</code></a></p>
+                        <p class="big">Je fais un EEG parce que peu de choses me fascinent plus que le cerveau humain.
+                            Le fait que ma conscience et mon expérience du monde et tout ce qui va avec le fait d’être
+                            en vie se passe discrètement là-dedans en faisant semblant d’être indéchiffrable
+                            m’incommode.</p>
+                        <p>Je veux comprendre comment ça marche et pourquoi. Je veux interagir avec cet organe. Et pour
+                            ça faire cette carte est la première étape.</p>
+                        <p>La carte a été assez simple à faire, les composants sont très simples. Je m’attends à plus de
+                            challenges en travaillant l’OS. N’ayant encore que peu d’expérience en électronique
+                            analogique, je me suis servi d’une IA pour m’informer sur les contraintes d’un circuit à bas
+                            bruit. Mon expertise se trouve surtout dans la partie logicielle du développement.</p>
+                        <p><a href="https://codeberg.org/nian_yu/eeg">Les fichiers sur Codeberg</a></p>
+                    </div>
+                    <figure class="board"><img src="eeg.webp" width="1186" height="664"
+                            alt="Vue 3D de ma carte EEG dans KiCad, avec des légendes">
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                            <g stroke="currentColor" stroke-width="1.5" fill="none">
+                                <path vector-effect="non-scaling-stroke" d="M13 8L17.5 23" />
+                                <path vector-effect="non-scaling-stroke" d="M59 5L68 38" />
+                                <path vector-effect="non-scaling-stroke" d="M93 8L95 48" />
+                                <path vector-effect="non-scaling-stroke" d="M22 90L41 53" />
+                                <path vector-effect="non-scaling-stroke" d="M57 93L74 70" />
+                            </g>
+                        </svg>
+                        <span style="left:0;top:0">Module Bluetooth<small>pas encore placé en 3D</small></span>
+                        <span style="left:52%;top:0">Puce EEG</span>
+                        <span style="right:0;top:0;text-align:right">Électrodes<small>8 voies</small></span>
+                        <span style="left:8%;bottom:4%">Interrupteur</span>
+                        <span style="left:50%;bottom:0">Batterie</span>
+                    </figure>
+                </div>
+                <div class="trace"><svg viewBox="0 0 1200 200" preserveAspectRatio="none" role="img"
+                        aria-label="Tracé simulé : signal faible et irrégulier les yeux ouverts, puis un rythme net à 10 hertz les yeux fermés">
+                        <path
+                            d="M0 100L2 102L4 100L6 101L8 105L10 106L12 111L14 106L16 105L18 102L20 98L22 98L24 99L26 101L28 103L30 111L32 113L34 105L36 105L38 102L40 99L42 105L44 103L46 95L48 97L50 96L52 92L54 90L56 89L58 90L60 90L62 92L64 100L66 97L68 94L70 94L72 99L74 97L76 103L78 97L80 94L82 94L84 92L86 90L88 94L90 98L92 98L94 98L96 103L98 104L100 103L102 107L104 103L106 103L108 105L110 104L112 101L114 103L116 100L118 98L120 94L122 100L124 98L126 103L128 104L130 102L132 105L134 105L136 105L138 99L140 99L142 103L144 104L146 108L148 112L150 112L152 118L154 109L156 107L158 96L160 100L162 100L164 107L166 104L168 96L170 101L172 96L174 91L176 92L178 96L180 94L182 96L184 89L186 98L188 98L190 98L192 101L194 102L196 102L198 98L200 98L202 100L204 104L206 103L208 103L210 104L212 106L214 106L216 104L218 101L220 105L222 106L224 105L226 118L228 119L230 120L232 117L234 111L236 114L238 111L240 110L242 112L244 115L246 113L248 111L250 118L252 118L254 111L256 112L258 111L260 110L262 111L264 110L266 117L268 115L270 114L272 116L274 112L276 114L278 112L280 115L282 109L284 109L286 102L288 100L290 100L292 102L294 109L296 115L298 108L300 103L302 108L304 109L306 102L308 103L310 98L312 95L314 91L316 91L318 102L320 103L322 102L324 112L326 108L328 106L330 104L332 105L334 103L336 109L338 106L340 107L342 107L344 103L346 98L348 98L350 90L352 91L354 93L356 94L358 95L360 97L362 96L364 99L366 93L368 98L370 94L372 97L374 96L376 95L378 92L380 99L382 95L384 91L386 93L388 95L390 96L392 93L394 91L396 96L398 93L400 96L402 100L404 100L406 95L408 104L410 104L412 104L414 102L416 98L418 97L420 98L422 95L424 96L426 102L428 103L430 102L432 106L434 109L436 111L438 106L440 98L442 102L444 102L446 100L448 102L450 100L452 97L454 105L456 98L458 102L460 105L462 111L464 111L466 111L468 106L470 105L472 96L474 94L476 95L478 95L480 94L482 100L484 94L486 95L488 94L490 95L492 96L494 104L496 100L498 106L500 110L502 108L504 104L506 98L508 95L510 104L512 96L514 99L516 96L518 103L520 103L522 97L524 96L526 98L528 100L530 97L532 95L534 92L536 94L538 96L540 99L542 99L544 104L546 100L548 95L550 91L552 91L554 92L556 88L558 98L560 101L562 104L564 98L566 99L568 100L570 104L572 114L574 112L576 111L578 98L580 96L582 95L584 94L586 98L588 94L590 91L592 89L594 75L596 79L598 87L600 91L602 92L604 91L606 85L608 78L610 84L612 80L614 89L616 103L618 105L620 104L622 101L624 90L626 92L628 102L630 108L632 112L634 117L636 113L638 100L640 91L642 90L644 98L646 112L648 116L650 109L652 95L654 93L656 86L658 87L660 108L662 122L664 133L666 124L668 107L670 93L672 93L674 102L676 116L678 133L680 135L682 116L684 101L686 94L688 93L690 116L692 133L694 142L696 128L698 104L700 91L702 86L704 95L706 113L708 127L710 126L712 108L714 88L716 88L718 97L720 113L722 140L724 143L726 124L728 93L730 64L732 67L734 80L736 102L738 120L740 118L742 93L744 65L746 52L748 65L750 89L752 121L754 133L756 120L758 88L760 58L762 60L764 84L766 114L768 133L770 134L772 115L774 82L776 74L778 83L780 114L782 146L784 159L786 133L788 98L790 72L792 61L794 85L796 124L798 155L800 156L802 123L804 93L806 67L808 71L810 110L812 145L814 150L816 135L818 101L820 72L822 65L824 83L826 113L828 138L830 134L832 103L834 66L836 52L838 60L840 91L842 133L844 142L846 121L848 91L850 56L852 60L854 78L856 110L858 128L860 122L862 94L864 67L866 52L868 69L870 102L872 126L874 136L876 118L878 86L880 64L882 63L884 85L886 106L888 125L890 121L892 107L894 79L896 66L898 75L900 102L902 120L904 128L906 115L908 91L910 72L912 68L914 85L916 102L918 124L920 122L922 97L924 77L926 73L928 79L930 96L932 105L934 118L936 109L938 84L940 70L942 77L944 90L946 100L948 110L950 110L952 107L954 93L956 88L958 91L960 103L962 111L964 110L966 98L968 85L970 82L972 81L974 95L976 110L978 118L980 114L982 113L984 104L986 102L988 113L990 126L992 133L994 135L996 128L998 123L1000 106L1002 95L1004 99L1006 110L1008 115L1010 117L1012 109L1014 97L1016 90L1018 101L1020 118L1022 134L1024 133L1026 129L1028 109L1030 89L1032 94L1034 105L1036 120L1038 133L1040 136L1042 123L1044 106L1046 98L1048 103L1050 116L1052 124L1054 138L1056 124L1058 103L1060 89L1062 85L1064 99L1066 127L1068 144L1070 137L1072 120L1074 97L1076 89L1078 89L1080 104L1082 118L1084 128L1086 119L1088 98L1090 80L1092 71L1094 87L1096 108L1098 132L1100 133L1102 105L1104 80L1106 66L1108 75L1110 104L1112 128L1114 137L1116 119L1118 87L1120 58L1122 61L1124 84L1126 116L1128 131L1130 139L1132 112L1134 79L1136 64L1138 80L1140 109L1142 130L1144 140L1146 123L1148 87L1150 64L1152 58L1154 84L1156 116L1158 144L1160 138L1162 112L1164 76L1166 58L1168 70L1170 97L1172 130L1174 143L1176 123L1178 92L1180 65L1182 58L1184 87L1186 123L1188 150L1190 150L1192 114L1194 74L1196 55L1198 66L1200 93"
+                            fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+                    </svg>
+                    <div class="lab"><span>Yeux ouverts</span><span>Yeux fermés</span></div>
+                </div>
+                <p class="note">Signal simulé. La carte n’a pas encore été livrée.</p>
+            </div>
+        </section>
+
+        <div class="wide" style="--a:var(--mist);--b:var(--bg)"><img src="mist.webp" width="1400" height="1050"
+                alt="Des arbres sur une colline, dans la brume et une lumière jaune pâle"
+                style="object-position:50% 40%"></div>
+
+        <section id="work" class="band">
+            <div class="in two">
+                <h2>Travail</h2>
+                <div>
+                    <p style="margin-top:0">Je travaille en R&amp;D firmware chez Ijinus en Bretagne. On y conçoit et
+                        fabrique des appareils connectés qui surveillent les réseaux d’eau.</p>
+                    <p>J’ai pris l’initiative de faire un OS pour ces appareils, et je l’ai designé de A à Z. Il est
+                        basé sur Zephyr.</p>
+                    <p>C’est un mélange de RTOS et de GPOS. Il a toutes les caractéristiques d’un RTOS, avec la
+                        flexibilité d’un GPOS sur lequel on peut installer tout ce qu’on veut à la volée, et il est
+                        installable sur plein de produits différents.</p>
+                    <p>Depuis peu, des agents IA font partie de son pipeline de développement.</p>
+                    <p>J’y suis en alternance, avec un master en systèmes embarqués à l’Université Bretagne Sud. J’ai
+                        fait ma licence à Brest, avec un semestre à l’Ocean University of China.</p>
+                </div>
+            </div>
+        </section>
+
+        <style>
+            #projects {
+                background: var(--sky);
+                color: var(--dark)
+            }
+
+            .mem {
+                margin: 0;
+                border: 2px solid;
+                line-height: 1.3
+            }
+
+            .mem div {
+                display: grid;
+                grid-template-columns: 7.2em minmax(0, 1fr);
+                padding: 9px 14px;
+                gap: 10px
+            }
+
+            .mem div+div {
+                border-top: 2px solid var(--dark)
+            }
+
+            .mem code {
+                font-size: 14px;
+                padding-top: 2px
+            }
+
+            .mem b {
+                display: block
+            }
+
+            .mem .no {
+                background: repeating-linear-gradient(135deg, transparent 0 7px, #1c1b2126 7px 9px)
+            }
+
+            .mem .scr {
+                background: #07080f;
+                color: #fff
+            }
+
+            .mem .big {
+                min-height: 190px;
+                background: #fff6
+            }
+
+            .op {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                margin-top: clamp(28px, 4vw, 48px)
+            }
+
+            .op div {
+                border-left: 2px solid;
+                padding: 0 10px
+            }
+
+            .op b {
+                display: block;
+                font: 700 clamp(54px, 10vw, 120px)/1 ui-monospace, Consolas, monospace
+            }
+
+            .spr {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px 40px;
+                align-items: center;
+                margin-top: 28px
+            }
+
+            .spr p {
+                margin: 0;
+                flex: 1 1 240px;
+                max-width: 44ch
+            }
+
+            .px {
+                display: grid;
+                grid-template-columns: 3em repeat(8, clamp(22px, 4vw, 34px));
+                grid-auto-rows: clamp(22px, 4vw, 34px);
+                background: #07080f;
+                color: #cfd2dc;
+                padding: 12px;
+                font: 14px ui-monospace, Consolas, monospace;
+                align-items: center
+            }
+
+            .px i {
+                align-self: stretch;
+                box-shadow: inset 0 0 0 1px #2a2c3a
+            }
+
+            .px i.on {
+                background: #d3d3d3
+            }
+
+            .zip {
+                margin-top: clamp(56px, 8vw, 110px)
+            }
+        </style>
+        <section id="projects" class="band">
+            <div class="in">
+                <div id="kernel" class="two">
+                    <div>
+                        <h2>Kernel x86</h2>
+                        <p class="ai"><a href="https://0rwx.com"><code>AI:0</code></a></p>
+                        <p>Un petit kernel en C++ que j’ai écrit en 2023. Il démarre avec GRUB, gère la mémoire, lit le
+                            clavier et liste les périphériques PCI.</p>
+                        <p>J’en ai fait plusieurs autres d’envergure similaire au fil des ans, maîtriser un ordinateur à
+                            un niveau aussi bas d’abstraction donne beaucoup de contexte à la programmation système et
+                            un bien meilleur point de vue sur les effets et les raisons de pourquoi nos OS et librairies
+                            sont ce qu’ils sont aujourd’hui. À l’avenir, j’en commencerai sûrement un nouveau ou en
+                            reprendrai un ancien pour continuer cet apprentissage.</p>
+                        <p>Il n’y a pas de bibliothèque standard dans un kernel, alors j’ai écrit les morceaux dont
+                            j’avais besoin.</p>
+                        <p><a href="https://github.com/PaulHariel/Kernel">Le code sur GitHub</a></p>
+                        <figure class="shot" style="margin-top:28px"><img src="kernel.png" width="720" height="400"
+                                alt="Le kernel dans QEMU, avec le mot hello tapé au clavier">
+                            <figcaption>Dans QEMU. « hello » est tapé au clavier.</figcaption>
+                        </figure>
+                    </div>
+                    <div>
+                        <div class="mem" role="img" aria-label="Carte de la mémoire que le kernel trouve au démarrage">
+                            <div><code>0x00000000</code><span><b>Libre</b>639 Ko</span></div>
+                            <div class="no"><code>0x0009FC00</code><span>Inutilisable</span></div>
+                            <div class="scr"><code>0x000B8000</code><span><b>Écran VGA</b>Une lettre écrite ici
+                                    s’affiche</span></div>
+                            <div class="no"><code>0x000F0000</code><span>BIOS</span></div>
+                            <div class="big"><code>0x00100000</code><span><b>Le kernel, puis de la mémoire libre</b>127
+                                    Mo</span></div>
+                            <div class="no"><code>0x07FDF000</code><span>Inutilisable</span></div>
+                        </div>
+                        <p class="note">La mémoire au démarrage, sans pagination.</p>
+                    </div>
+                </div>
+                <div class="zip" id="zip-8">
+                    <div class="two">
+                        <div>
+                            <h2>Zip-8</h2>
+                            <p class="ai"><a href="https://0rwx.com"><code>AI:0</code></a></p>
+                            <p>Un émulateur CHIP-8 en Zig. CHIP-8 est une machine virtuelle très simple des années 1970.
+                            </p>
+                            <p>On peut mettre le jeu en pause, avancer d’une instruction à la fois et voir et modifier
+                                les registres. Il n’y a pas de son, mais son fonctionnement est conforme à la plupart
+                                des <a href="https://github.com/Timendus/chip8-test-suite#quirks-test">CHIP-8 quirks</a>
+                                originaux.</p>
+                            <p><a href="https://github.com/PaulHariel/Zip-8">Le code sur GitHub</a></p>
+                        </div>
+                        <figure class="shot"><img src="zip.gif" width="420" height="200"
+                                alt="Pong dans Zip-8, avec les registres à droite">
+                            <figcaption>Pong, avec les registres à droite et les outils de debug en bas.</figcaption>
+                        </figure>
+                    </div>
+                    <div class="op" role="group" aria-label="L’instruction D015, chiffre par chiffre">
+                        <div><b>D</b>Dessine un sprite</div>
+                        <div><b>0</b>x est dans le registre V0</div>
+                        <div><b>1</b>y est dans le registre V1</div>
+                        <div><b>5</b>Il fait 5 lignes de haut</div>
+                    </div>
+                    <div class="spr">
+                        <div class="px" role="img"
+                            aria-label="Cinq octets dessinés en pixels, ils forment le chiffre 0"><span>F0</span><i
+                                class="on"></i><i class="on"></i><i class="on"></i><i
+                                class="on"></i><i></i><i></i><i></i><i></i><span>90</span><i
+                                class="on"></i><i></i><i></i><i
+                                class="on"></i><i></i><i></i><i></i><i></i><span>90</span><i
+                                class="on"></i><i></i><i></i><i
+                                class="on"></i><i></i><i></i><i></i><i></i><span>90</span><i
+                                class="on"></i><i></i><i></i><i
+                                class="on"></i><i></i><i></i><i></i><i></i><span>F0</span><i class="on"></i><i
+                                class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+                        <p>Chaque instruction fait deux octets. Celle-ci, <code>0xD015</code>, dessine cinq octets de la
+                            mémoire à l’écran. Chaque bit est un pixel. Ces cinq octets sont le chiffre 0.</p>
+                    </div>
+                    <p style="margin-top:28px">J’ai envisagé d’implémenter un compilateur JIT. Le concept me paraissait
+                        intéressant mais mon architecture n’étant pas adaptée, il aurait fallu en réécrire des morceaux
+                        trop conséquents.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="wide" style="--a:var(--sky);--b:var(--night)"><img src="island.webp" width="1400" height="1050"
+                alt="Une petite île dans une brume bleue, vue depuis des rochers sombres"
+                style="object-position:50% 60%"></div>
+        <style>
+            #photos {
+                background: var(--night)
+            }
+
+            .pics {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 14px;
+                margin-top: 32px
+            }
+
+            .pics img {
+                display: block;
+                width: 100%;
+                height: auto
+            }
+
+            .pics img:first-child {
+                grid-column: 1/-1
+            }
+
+            @media(max-width:560px) {
+                .pics {
+                    grid-template-columns: minmax(0, 1fr)
+                }
+            }
+        </style>
+        <section id="photos" class="band">
+            <div class="in">
+                <h2>Photos</h2>
+                <p>Surtout des paysages, tôt le matin ou en fin de journée. Ce sont des ambiances qu’on n’a pas
+                    l’habitude de contempler à l’heure du repas ou sur la route du travail alors je trouve qu’elles ont
+                    un air un peu surréel. Toutes les photos de cette page sont de moi.</p>
+                <div class="pics">
+                    <img src="coast.webp" width="1200" height="900"
+                        alt="Des rochers et une mer agitée sous un ciel orange">
+                    <img src="moon.webp" width="1000" height="750"
+                        alt="Un fin croissant de lune au-dessus de branches sombres, ciel violet">
+                    <img src="ridge.webp" width="1000" height="750"
+                        alt="Une crête bleue et un rayon de lumière qui tombe dans la vallée">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <style>
+        footer {
+            background: var(--sun);
+            color: var(--dark)
+        }
+
+        footer .mail {
+            font-size: clamp(26px, 4.6vw, 50px);
+            font-weight: 700;
+            letter-spacing: -.02em;
+            overflow-wrap: anywhere
+        }
+
+        footer ul {
+            list-style: none;
+            padding: 0;
+            margin: 28px 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 28px;
+            font-weight: 600
+        }
+
+        footer li a {
+            display: inline-block;
+            padding: 9px 0
+        }
+    </style>
+    <footer id="contact" class="band">
+        <div class="in">
+            <a class="mail" href="mailto:contact@hariel.eu">contact@hariel.eu</a>
+            <ul>
+                <li><a href="https://github.com/PaulHariel">GitHub</a></li>
+                <li><a href="https://codeberg.org/nian_yu">Codeberg</a></li>
+                <li><a href="https://www.linkedin.com/in/paul-hariel">LinkedIn</a></li>
+                <li><a href="https://www.instagram.com/pl_hrl">Instagram</a></li>
+            </ul>
+            <p class="note">Je ne suis pas développeur web, une IA a généré l’interface de ce site.</p>
+            <p class="note">Site publié par Paul Hariel, contact@hariel.eu. Hébergé par GitHub, Inc., 88 Colin P. Kelly
+                Jr. St., San Francisco, CA 94107, États-Unis, +1 877 448 4820. Pas de cookies. GitHub enregistre
+                l’adresse IP des visiteurs pour la sécurité. Les photos ne sont pas réutilisables sans mon accord.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
